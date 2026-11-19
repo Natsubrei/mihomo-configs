@@ -147,8 +147,8 @@ function main(config) {
         "name": "微软Bing",
         "type": "select",
         "proxies": [
-          "节点选择",
-          "DIRECT"
+          "DIRECT",
+          "节点选择"
         ]
       },
       {
@@ -610,6 +610,8 @@ function main(config) {
       "RULE-SET,GoogleFCM,谷歌FCM",
       "RULE-SET,GoogleCN,全球直连",
       "RULE-SET,SteamCN,全球直连",
+      "DOMAIN-SUFFIX,copilot.microsoft.com,节点选择",
+      "DOMAIN-SUFFIX,copilot.cloud.microsoft,节点选择",
       "RULE-SET,Bing,微软Bing",
       "RULE-SET,OneDrive,微软云盘",
       "RULE-SET,Microsoft,微软服务",
@@ -617,6 +619,7 @@ function main(config) {
       "RULE-SET,Telegram,电报消息",
       "RULE-SET,OpenAI,OpenAI",
       "DOMAIN-SUFFIX,opencode.ai,OpenCode",
+      "DOMAIN-SUFFIX,deepseek.com,全球直连",
       "RULE-SET,NetEaseMusic,网易音乐",
       "RULE-SET,Epic,游戏平台",
       "RULE-SET,Origin,游戏平台",
