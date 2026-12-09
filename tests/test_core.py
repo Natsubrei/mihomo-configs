@@ -1,7 +1,7 @@
 """可选内核集成测试：设置 MIHOMO_BIN 后运行，只连接 127.0.0.1。
 
 不读取真实订阅、不修改系统服务。配置、日志和 provider 文件均放在临时目录。
-规则使用内联合成数据；这些测试验证解析和组装，不验证外网节点连通性。
+规则使用内联合成数据；这些测试验证解析、组装和分流，不验证外网节点连通性。
 """
 import json
 import os
@@ -14,6 +14,7 @@ import threading
 import time
 import unittest
 from contextlib import ExitStack
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
@@ -37,7 +38,8 @@ def free_port():
 
 @unittest.skipUnless(CORE, "设置 MIHOMO_BIN 可启用离线内核测试")
 class CoreTests(unittest.TestCase):
-    def run_case(self, names, from_provider=False, provider_names=None, target="party", http_provider=False):
+    def run_case(self, names, from_provider=False, provider_names=None, target="party",
+                 http_provider=False, expected_routes=None):
         with tempfile.TemporaryDirectory(prefix="mihomo-configs-test-") as directory, ExitStack() as cleanup:
             root = Path(directory)
             patch = load_config()
@@ -97,16 +99,27 @@ class CoreTests(unittest.TestCase):
                     group["interval"] = 0
                     group["lazy"] = True
             # 无 GitHub 下载、无 geodata 下载；仍由内核实际解析 classical 数据。
+            default_payload = ["DOMAIN,example.invalid", "IP-CIDR,192.0.2.0/24,no-resolve"]
+            route_payloads = {}
+            proxy_port = 0
+            if expected_routes:
+                proxy_port = free_port()
+                config["hosts"] = dict.fromkeys(expected_routes, "127.0.0.1")
+                # 让待测域名同时命中后续规则，以便检测优先级回归。
+                route_payloads = {
+                    "Bing": ["DOMAIN-SUFFIX,bing.com", "DOMAIN-SUFFIX,copilot.microsoft.com"],
+                    "Microsoft": ["DOMAIN-SUFFIX,microsoft.com", "DOMAIN-SUFFIX,cloud.microsoft"],
+                    "ProxyGFWlist": ["DOMAIN-SUFFIX,deepseek.com", "DOMAIN-SUFFIX,bing.com"],
+                }
             config["rule-providers"] = {
-                name: {"type": "inline", "behavior": provider["behavior"], "payload": [
-                    "DOMAIN,example.invalid", "IP-CIDR,192.0.2.0/24,no-resolve",
-                ]}
+                name: {"type": "inline", "behavior": provider["behavior"],
+                       "payload": route_payloads.get(name, default_payload)}
                 for name, provider in config["rule-providers"].items()
             }
             port = free_port()
             secret = secrets.token_hex(16)
             config.update({
-                "mixed-port": 0, "allow-lan": False, "bind-address": "127.0.0.1",
+                "mixed-port": proxy_port, "allow-lan": False, "bind-address": "127.0.0.1",
                 "external-controller": f"127.0.0.1:{port}", "secret": secret,
                 "dns": {"enable": False}, "tun": {"enable": False},
                 "log-level": "warning", "mode": "rule",
@@ -156,6 +169,10 @@ class CoreTests(unittest.TestCase):
                     providers = get("providers/rules")["providers"]
                     self.assertEqual(set(providers), set(patch["rule-providers!"]))
                     self.assertTrue(all(p["ruleCount"] == 2 for p in providers.values()))
+                    if expected_routes:
+                        self.assertEqual(state["微软Bing"]["now"], "DIRECT")
+                        self.assertEqual(state["全球直连"]["now"], "DIRECT")
+                        self.assert_routes(get, proxy_port, expected_routes)
                 finally:
                     if process.poll() is None:
                         process.terminate()
@@ -164,6 +181,33 @@ class CoreTests(unittest.TestCase):
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait(timeout=5)
+
+    def assert_routes(self, get, proxy_port, expected_routes):
+        rules = get("rules")["rules"]
+        for host, expected in expected_routes.items():
+            with self.subTest(host=host):
+                connection = HTTPConnection("127.0.0.1", proxy_port, timeout=5)
+                try:
+                    connection.request("GET", f"http://{host}:9/")
+                    connection.getresponse().close()
+                finally:
+                    connection.close()
+                updated_rules = get("rules")["rules"]
+                hits = [
+                    (rule["payload"], rule["proxy"])
+                    for previous, rule in zip(rules, updated_rules, strict=True)
+                    if rule["extra"]["hitCount"] > previous["extra"]["hitCount"]
+                ]
+                rules = updated_rules
+                self.assertEqual(hits, [expected])
+
+    def test_deepseek_bing_and_copilot_routing(self):
+        self.run_case(["US01"], expected_routes={
+            "api.deepseek.com": ("deepseek.com", "全球直连"),
+            "www.bing.com": ("Bing", "微软Bing"),
+            "copilot.microsoft.com": ("copilot.microsoft.com", "节点选择"),
+            "copilot.cloud.microsoft": ("copilot.cloud.microsoft", "节点选择"),
+        })
 
     def test_inline_nodes_multiple_naming_styles(self):
         self.run_case(NAMES + INFO_NAMES)

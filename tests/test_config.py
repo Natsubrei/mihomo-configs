@@ -89,6 +89,12 @@ class OverrideTests(unittest.TestCase):
         gfw = self.config["rules"].index("RULE-SET,ProxyGFWlist,节点选择")
         self.assertLess(self.config["rules"].index(rule), gfw)
 
+    def test_empty_rules_report_missing_final_rule(self):
+        broken = deepcopy(self.config)
+        broken["rules"] = []
+        with self.assertRaisesRegex(ValueError, "缺少最终规则"):
+            validate(broken)
+
     def test_unknown_inline_rule_kind_is_rejected(self):
         broken = deepcopy(self.config)
         broken["rules"].insert(-1, "PROCESS-NAME,pi,DIRECT")

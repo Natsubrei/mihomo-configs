@@ -112,7 +112,7 @@ def validate(data: dict) -> None:
         paths.add(path)
 
     rules = data["rules"]
-    require(isinstance(rules, list) and rules[-1] == "MATCH,漏网之鱼", "缺少最终规则")
+    require(isinstance(rules, list) and bool(rules) and rules[-1] == "MATCH,漏网之鱼", "缺少最终规则")
     used = set()
     for rule in rules[:-1]:
         fields = rule.split(",")
