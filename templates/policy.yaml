@@ -368,6 +368,12 @@ rule-providers:
     <<: *ruleset
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
     path: ./ruleset/generic/ChinaDomain.list
+  ChinaSite:
+    <<: *ruleset
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./ruleset/generic/ChinaSite.mrs
   ChinaCompanyIp:
     <<: *ruleset
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list
@@ -410,6 +416,8 @@ rules:
   - RULE-SET,ProxyMedia,国外媒体
   - RULE-SET,ProxyGFWlist,节点选择
   - RULE-SET,ChinaDomain,全球直连
+  # 补充 ACL4SSR 未收录的国内域名，保留前面的业务和代理规则优先级。
+  - RULE-SET,ChinaSite,全球直连
   - RULE-SET,ChinaCompanyIp,全球直连
   - RULE-SET,Download,全球直连
   # 不强制 GEOIP/GEOSITE 数据库；规则未覆盖的域名/IP交给漏网之鱼。

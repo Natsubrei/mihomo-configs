@@ -100,20 +100,22 @@ class CoreTests(unittest.TestCase):
                     group["lazy"] = True
             # 无 GitHub 下载、无 geodata 下载；仍由内核实际解析 classical 数据。
             default_payload = ["DOMAIN,example.invalid", "IP-CIDR,192.0.2.0/24,no-resolve"]
-            route_payloads = {}
+            provider_payloads = {"ChinaSite": ["+.dewu.com", "+.github.com"]}
             proxy_port = 0
             if expected_routes:
                 proxy_port = free_port()
                 config["hosts"] = dict.fromkeys(expected_routes, "127.0.0.1")
                 # 让待测域名同时命中后续规则，以便检测优先级回归。
-                route_payloads = {
+                provider_payloads.update({
                     "Bing": ["DOMAIN-SUFFIX,bing.com", "DOMAIN-SUFFIX,copilot.microsoft.com"],
                     "Microsoft": ["DOMAIN-SUFFIX,microsoft.com", "DOMAIN-SUFFIX,cloud.microsoft"],
-                    "ProxyGFWlist": ["DOMAIN-SUFFIX,deepseek.com", "DOMAIN-SUFFIX,bing.com"],
-                }
+                    "ProxyGFWlist": [
+                        "DOMAIN-SUFFIX,deepseek.com", "DOMAIN-SUFFIX,bing.com", "DOMAIN-SUFFIX,github.com",
+                    ],
+                })
             config["rule-providers"] = {
                 name: {"type": "inline", "behavior": provider["behavior"],
-                       "payload": route_payloads.get(name, default_payload)}
+                       "payload": provider_payloads.get(name, default_payload)}
                 for name, provider in config["rule-providers"].items()
             }
             port = free_port()
@@ -168,7 +170,8 @@ class CoreTests(unittest.TestCase):
                         self.assertFalse(set(INFO_NAMES) & set(state[name]["all"]))
                     providers = get("providers/rules")["providers"]
                     self.assertEqual(set(providers), set(patch["rule-providers!"]))
-                    self.assertTrue(all(p["ruleCount"] == 2 for p in providers.values()))
+                    for name, provider in providers.items():
+                        self.assertEqual(provider["ruleCount"], len(config["rule-providers"][name]["payload"]), name)
                     if expected_routes:
                         self.assertEqual(state["微软Bing"]["now"], "DIRECT")
                         self.assertEqual(state["全球直连"]["now"], "DIRECT")
@@ -201,8 +204,10 @@ class CoreTests(unittest.TestCase):
                 rules = updated_rules
                 self.assertEqual(hits, [expected])
 
-    def test_deepseek_bing_and_copilot_routing(self):
+    def test_domain_routing_priorities(self):
         self.run_case(["US01"], expected_routes={
+            "www.dewu.com": ("ChinaSite", "全球直连"),
+            "github.com": ("ProxyGFWlist", "节点选择"),
             "api.deepseek.com": ("deepseek.com", "全球直连"),
             "www.bing.com": ("Bing", "微软Bing"),
             "copilot.microsoft.com": ("copilot.microsoft.com", "节点选择"),

@@ -96,14 +96,19 @@ def validate(data: dict) -> None:
     paths = set()
     for name, provider in providers.items():
         require(provider["type"] == "http", f"公开模板只引用 HTTP 规则集: {name}")
-        require(provider["behavior"] == "classical" and provider["format"] == "text",
-                f"ACL4SSR .list 必须按 classical/text 解析: {name}")
         require(provider["proxy"] == "规则更新", f"规则集必须显式选择下载策略: {name}")
         url = urlsplit(provider["url"])
         require(url.scheme == "https" and url.netloc == "raw.githubusercontent.com",
                 f"规则源必须为 GitHub HTTPS 原站: {name}")
-        require(url.path.startswith("/ACL4SSR/ACL4SSR/master/Clash/") and url.path.endswith(".list"),
-                f"未知规则路径: {name}")
+        if name == "ChinaSite":
+            require(provider["behavior"] == "domain" and provider["format"] == "mrs",
+                    "ChinaSite 必须按 domain/mrs 解析")
+            require(url.path == "/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs", f"未知规则路径: {name}")
+        else:
+            require(provider["behavior"] == "classical" and provider["format"] == "text",
+                    f"ACL4SSR .list 必须按 classical/text 解析: {name}")
+            require(url.path.startswith("/ACL4SSR/ACL4SSR/master/Clash/") and url.path.endswith(".list"),
+                    f"未知规则路径: {name}")
         require(not url.query and not url.fragment, f"公开 URL 不应带 token/query: {name}")
         path = PurePosixPath(provider["path"])
         require(not path.is_absolute() and ".." not in path.parts and "\\" not in provider["path"],

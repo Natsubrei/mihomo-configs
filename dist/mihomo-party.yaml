@@ -485,6 +485,14 @@ rule-providers!:
     proxy: 规则更新
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
     path: ./ruleset/generic/ChinaDomain.list
+  ChinaSite:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./ruleset/generic/ChinaSite.mrs
   ChinaCompanyIp:
     type: http
     behavior: classical
@@ -534,6 +542,7 @@ rules:
 - RULE-SET,ProxyMedia,国外媒体
 - RULE-SET,ProxyGFWlist,节点选择
 - RULE-SET,ChinaDomain,全球直连
+- RULE-SET,ChinaSite,全球直连
 - RULE-SET,ChinaCompanyIp,全球直连
 - RULE-SET,Download,全球直连
 - MATCH,漏网之鱼

@@ -1,6 +1,6 @@
 # 分流策略与常见问题
 
-三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)：31 个策略组、30 个 ACL4SSR 规则集、35 条分流规则。默认含直连规则集，不代表适合所有网络。
+三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)，包含 31 个策略组、31 个规则集和 36 条分流规则。
 
 ## 默认如何选节点？
 
@@ -10,7 +10,8 @@
 | 自动选择 / 故障转移 | 前者不追更快（`tolerance: 200`，差 200ms 才换）；后者按名单顺序取第一个健康节点，复活即切回。AI、登录服务建议钉固定节点 |
 | OpenCode / DeepSeek | 默认直连 `opencode.ai`、`deepseek.com` |
 | 规则更新 | 规则集从 GitHub 下载，失败时优先查这里 |
-| 漏网之鱼 | 未匹配的流量默认走代理——国内服务没被规则集收录就会出国 |
+| 全球直连 | 国内域名由 ACL4SSR 和 MetaCubeX 规则集覆盖。靠前的业务与代理规则优先匹配 |
+| 漏网之鱼 | 经过国内规则后仍未匹配的流量默认走代理 |
 
 其余业务组都是 select 组，可直接在 GUI 改选：微软云盘、微软服务、微软Bing、苹果服务、游戏平台、国内媒体、网易音乐默认直连；谷歌FCM、电报消息、油管视频、奈飞视频、巴哈姆特、OpenAI 跟随主选择。谷歌FCM 承载推送长连接，建议在其中钉一个固定节点，否则自动选择每 300 秒重测会断推送。
 
@@ -34,8 +35,8 @@
 
 ## 规则下载与缓存
 
-- 规则来自 [ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR)，公开配置只引用 URL，不复制第三方规则内容。
-- `.list` 含 `DOMAIN-SUFFIX,...`、`IP-CIDR,...` 等前缀，统一使用 **`classical/text`**。包括 `ChinaDomain.list` 和 `ChinaCompanyIp.list`，不能按名字误改为 `domain` / `ipcidr`。
+- `.list` 含 `DOMAIN-SUFFIX,...`、`IP-CIDR,...` 等前缀，统一使用 **`classical/text`**，包括 `ChinaDomain.list` 和 `ChinaCompanyIp.list`。 [ACL4SSR 规则源](https://github.com/ACL4SSR/ACL4SSR)
+- `ChinaSite` 使用 **`domain/mrs`**，补充 ACL4SSR 国内域名集的覆盖。 [MetaCubeX 国内域名规则集](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.mrs)
 - 缓存位于 mihomo 工作目录的 `ruleset/generic/`，不是配置仓库。
 - 下载默认通过「规则更新」组，需要可用节点或 GitHub 原站直连能力。首次下载无法凭模板解决所有网络依赖。
 - 更新失败不意味着全部 `RULE-SET` 立即失效；内核可能继续使用有效缓存。请检查日志，不要反复删除缓存。
