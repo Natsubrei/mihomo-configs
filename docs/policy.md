@@ -58,6 +58,6 @@
 - [mihomo 策略组](https://wiki.metacubex.one/config/proxy-groups/)
 - [mihomo 规则提供者](https://wiki.metacubex.one/config/rule-providers/)
 - [mihomo 代理提供者](https://wiki.metacubex.one/config/proxy-providers/)
-- [Party 覆写合并实现](https://github.com/mihomo-party-org/mihomo-party/blob/main/src/main/utils/merge.ts)
+- [Clash Party 覆写合并实现](https://github.com/mihomo-party-org/clash-party/blob/main/src/main/utils/merge.ts)
 
 第三方规则及商标受各自条款约束；本项目没有预设许可证。

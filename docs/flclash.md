@@ -21,9 +21,9 @@
 
 菜单路径根据 FlClash 源码提交 `62addf7` 核对；不同版本可能调整名称。如果看不到「脚本」覆写模式，请检查客户端版本，不要把脚本当成配置订阅导入。
 
-## 为什么不用 Party 的 YAML？
+## 为什么不用 Clash Party 的 YAML？
 
-Party 入口的 `rule-providers!` 是该客户端的映射替换语法，mihomo 内核本身不处理它。这里生成的脚本实现 FlClash 的 `function main(config)` 接口，并返回修改后的配置：
+Clash Party 入口的 `rule-providers!` 是该客户端的映射替换语法，mihomo 内核本身不处理它。这里生成的脚本实现 FlClash 的 `function main(config)` 接口，并返回修改后的配置：
 
 - 整体替换 `proxy-groups`、`rule-providers`、`rules`，不保留订阅的旧策略和规则集。
 - 保留原始 `proxies`、`proxy-providers`，不包含或索取私人订阅地址。

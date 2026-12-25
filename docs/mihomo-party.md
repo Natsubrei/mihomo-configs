@@ -1,6 +1,6 @@
-# mihomo-party 使用指南
+# Clash Party 使用指南
 
-入口：[`dist/mihomo-party.yaml`](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-party.yaml)。这是 **YAML 覆写**，不是完整订阅或原生内核配置；导入它不需要 Python。
+[Clash Party](https://clashparty.org/) 原名 Mihomo Party。为兼容已添加的远程覆写，继续使用原下载地址 [`dist/mihomo-party.yaml`](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-party.yaml)。导入 **YAML 覆写** 无需 Python。
 
 ## 首次导入
 
@@ -17,7 +17,7 @@
 
 ## DNS 设置
 
-`dns!` 整体替换订阅 DNS，默认开启 `redir-host`，返回真实 IP。Party 随后按字段合并客户端设置。关闭客户端 DNS 接管时使用下表默认值。开启接管时，客户端可以改用 Fake IP 或其他上游，未覆盖的策略仍会保留。使用 TUN 劫持 DNS 时，请确认最终配置的 `dns.enable` 为 `true`。
+`dns!` 整体替换订阅 DNS，默认开启 `redir-host`，返回真实 IP。Clash Party 随后按字段合并客户端设置。关闭客户端 DNS 接管时使用下表默认值。开启接管时，客户端可以改用 Fake IP 或其他上游，未覆盖的策略仍会保留。使用 TUN 劫持 DNS 时，请确认最终配置的 `dns.enable` 为 `true`。
 
 | 查询对象 | 默认解析方式 |
 |---|---|
@@ -54,7 +54,7 @@ https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-part
 - 地区组有真实节点，或明确使用 `REJECT`，而不是 `COMPATIBLE`。
 - 规则集加载成功，没有持续的下载或解析错误。
 
-映射键末尾的 `!` 是 Party 的整体替换语法，**mihomo 内核本身不会处理它**。其他 GUI 需要按自身的覆写机制适配。
+映射键末尾的 `!` 是 Clash Party 的整体替换语法，**mihomo 内核本身不会处理它**。其他 GUI 需要按自身的覆写机制适配。
 
 ## 常见问题
 
@@ -76,7 +76,7 @@ https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-part
 
 **provider 节点健康状态不更新？**
 
-在自己的 provider 配置中启用 `health-check`。组级测速不能替代所有 provider 的健康检查；Party 入口不会修改未知 provider 的设置。
+在自己的 provider 配置中启用 `health-check`。组级测速不能替代所有 provider 的健康检查。Clash Party 入口不会修改未知 provider 的设置。
 
 **规则更新失败？**
 

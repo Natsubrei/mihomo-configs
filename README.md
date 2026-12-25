@@ -1,26 +1,26 @@
 # mihomo-configs
 
-给 mihomo-party、Linux mihomo 和 FlClash 使用的通用分流配置：自动分组、故障转移、按应用选节点。**请自备可用订阅，本项目不提供节点。**
+适用于 Clash Party、FlClash 和 Linux 原生 Mihomo 的通用分流配置，支持自动分组、故障转移和按应用选节点。**请自备可用订阅，本项目不提供节点。**
 
 ## 选择你的入口
 
 | 使用方式 | 下载 | 使用说明 |
 |---|---|---|
-| mihomo-party | [YAML 覆写](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-party.yaml) | [导入与更新](docs/mihomo-party.md) |
-| Linux 原生 mihomo | [原生配置模板](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-linux.yaml) | [填写订阅与运行](docs/linux.md) |
+| Clash Party | [YAML 覆写](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-party.yaml) | [导入与更新](docs/mihomo-party.md) |
 | FlClash | [JavaScript 覆写](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/flclash.js) | [脚本导入与更新](docs/flclash.md) |
+| Linux 原生 Mihomo | [原生配置模板](https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-linux.yaml) | [填写订阅与运行](docs/linux.md) |
 
 链接直接打开原始文件；需要本地文件时，请保留 `.yaml` / `.js` 扩展名。
 
-三个入口使用相同的分流策略，但格式不能混用：**Party YAML 覆写不是完整配置，FlClash 应使用 JS 脚本入口**。
+三个入口使用相同的分流策略。**Clash Party 使用 YAML 覆写，FlClash 使用 JS 脚本，Linux 原生 Mihomo 使用配置模板。**
 
-## mihomo-party：导入即可使用
+## Clash Party 导入覆写
 
 1. 在客户端导入自己的订阅，确认节点可用。
 2. 下载上面的 **YAML 覆写**，在「覆写」中导入，并关联到订阅。
 3. 应用配置，切换到**规则模式**。默认使用「自动选择」，也可改故障转移或手动选择节点。
 
-Party 覆写替换订阅 DNS，默认使用 `redir-host`，国内域名与其他域名分开解析。客户端可覆盖默认值，详见 [DNS 设置](docs/mihomo-party.md#dns-设置)。
+Clash Party 覆写替换订阅 DNS，默认使用 `redir-host`，国内域名与其他域名分开解析。客户端可覆盖默认值，详见 [DNS 设置](docs/mihomo-party.md#dns-设置)。
 
 需要远程更新？将下面的地址复制到客户端的远程 YAML 覆写中：
 
@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-part
 
 订阅更新后，只要关联仍在，覆写会继续应用。
 
-## FlClash：给现有订阅关联脚本
+## FlClash 关联覆写脚本
 
 1. 导入自己的订阅，确认节点可用。
 2. 在该配置的「覆写」中选「脚本」→「前往配置脚本」，添加脚本。
@@ -44,7 +44,7 @@ https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/flclash.js
 
 没有外部获取入口时，可下载 `.js` 全文粘贴到脚本编辑器。订阅更新会重新应用脚本；策略更新需要手动重新导入脚本内容。普通使用不需要 Python 或 Node.js，详见 [FlClash 使用指南](docs/flclash.md)。
 
-## Linux：填写订阅后生成配置
+## Linux 原生 Mihomo 生成配置
 
 推荐按 [Linux 使用指南](docs/linux.md) 操作：
 
