@@ -143,7 +143,8 @@ class OverrideTests(unittest.TestCase):
         base = {
             "proxies": dummy_nodes(NAMES),
             "proxy-providers": {"arbitrary-provider-name": {"type": "file", "path": "./nodes.yaml"}},
-            "dns": {"enable": True, "nameserver": ["system"]},
+            "dns": {"enable": True, "nameserver": ["system"], "fake-ip-filter": ["rule-set:local-domains"],
+                    "nameserver-policy": {"rule-set:cn-direct": "127.0.0.1"}},
             "tun": {"enable": True}, "mixed-port": 23456, "ipv6": True,
             "allow-lan": False, "find-process-mode": "strict",
             "profile": {"store-fake-ip": False},
@@ -154,13 +155,28 @@ class OverrideTests(unittest.TestCase):
         snapshot = deepcopy(base)
         result = apply_party_patch(base, self.config)
         self.assertEqual(base, snapshot)  # 测试工具也不能修改输入
-        for key in ("proxies", "proxy-providers", "dns", "tun", "mixed-port", "ipv6", "allow-lan", "find-process-mode"):
+        for key in ("proxies", "proxy-providers", "tun", "mixed-port", "ipv6", "allow-lan", "find-process-mode"):
             self.assertEqual(result[key], base[key])
+        self.assertEqual(result["dns"], self.config["dns!"])
+        self.assertNotIn("dns!", result)
+        client = {"dns": {"enhanced-mode": "fake-ip", "nameserver": ["system"]}}
+        self.assertEqual(apply_party_patch(result, client)["dns"], {**result["dns"], **client["dns"]})
         self.assertEqual(result["profile"], {"store-fake-ip": False, "store-selected": True})
         self.assertNotIn("old", result["rule-providers"])
         self.assertNotIn("rule-providers!", result)
         self.assertEqual(result["rules"], self.config["rules"])
         self.assertEqual(result["proxy-groups"], self.config["proxy-groups"])
+
+    def test_party_dns_routing(self):
+        dns = self.config["dns!"]
+        policy = dns["nameserver-policy"]
+        self.assertEqual(policy["rule-set:ChinaSite"], dns["proxy-server-nameserver"])
+        self.assertEqual([policy[k] for k in ("+.lan", "+.local", "+.home.arpa")], ["system"] * 3)
+        self.assertEqual(dns["nameserver"], ["https://1.1.1.1/dns-query#节点选择", "https://8.8.8.8/dns-query#节点选择"])
+        broken = deepcopy(self.config)
+        broken["dns!"]["nameserver-policy"]["rule-set:local-domains"] = "system"
+        with self.assertRaisesRegex(ValueError, "DNS 引用不存在的规则集"):
+            validate(broken)
 
     def test_subscription_refresh_changes_nodes_not_overrides(self):
         for names in [["US01"], ["Singapore 02", "日本 03"], ["未知地区线路 01"]]:

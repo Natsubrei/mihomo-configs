@@ -1,0 +1,17 @@
+# Party 在覆写之后合并客户端 DNS 设置。节点解析不依赖代理或远程规则集。
+enable: true
+enhanced-mode: redir-host
+default-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+nameserver:
+  - https://1.1.1.1/dns-query#节点选择
+  - https://8.8.8.8/dns-query#节点选择
+proxy-server-nameserver: &domestic
+  - https://dns.alidns.com/dns-query
+  - https://doh.pub/dns-query
+nameserver-policy:
+  '+.lan': system
+  '+.local': system
+  '+.home.arpa': system
+  'rule-set:ChinaSite': *domestic

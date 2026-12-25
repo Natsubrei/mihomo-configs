@@ -44,8 +44,11 @@ def require(condition: bool, message: str) -> None:
 
 def validate(data: dict) -> None:
     # 此函数只检查 Party 覆写；Linux 原生入口另由生成工具和内核测试校验。
-    allowed = {"profile", "proxy-groups", "rule-providers!", "rules"}
+    allowed = {"profile", "proxy-groups", "rule-providers!", "rules", "dns!"}
     require(set(data) == allowed, "覆写顶层键不符合约定（可能混入完整订阅或运行配置）")
+    dns = data["dns!"]
+    require(isinstance(dns, dict) and dns.get("enable") is True and dns.get("enhanced-mode") == "redir-host",
+            "Party 默认启用 redir-host")
     require(data["profile"] == {"store-selected": True}, "profile 仅应保存策略选择")
     groups = data["proxy-groups"]
     require(isinstance(groups, list) and bool(groups), "缺少策略组")
@@ -93,6 +96,13 @@ def validate(data: dict) -> None:
 
     providers = data["rule-providers!"]
     require(isinstance(providers, dict) and bool(providers), "缺少规则集")
+    for key in dns["nameserver-policy"]:
+        if key.startswith("rule-set:"):
+            require(key[9:] in providers, f"DNS 引用不存在的规则集: {key}")
+    for server in dns["nameserver"]:
+        require(urlsplit(server).fragment in names, f"DNS 引用不存在的策略组: {server}")
+    require(dns["proxy-server-nameserver"] and all(not urlsplit(s).fragment for s in dns["proxy-server-nameserver"]),
+            "代理节点解析不能依赖代理组")
     paths = set()
     for name, provider in providers.items():
         require(provider["type"] == "http", f"公开模板只引用 HTTP 规则集: {name}")

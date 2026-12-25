@@ -38,6 +38,34 @@ def free_port():
 
 @unittest.skipUnless(CORE, "设置 MIHOMO_BIN 可启用离线内核测试")
 class CoreTests(unittest.TestCase):
+    def test_party_replaces_dns_with_removed_provider_references(self):
+        missing = "rule-set:local-domains"
+        provider = {"type": "inline", "behavior": "domain", "payload": ["+.example.org"]}
+        base = {
+            "proxies": dummy_nodes(["HK-01"]),
+            "rule-providers": {"local-domains": provider, "cn-direct": provider},
+            "dns": {"enable": True, "enhanced-mode": "fake-ip", "nameserver": ["127.0.0.1"],
+                    "fake-ip-filter": [missing],
+                    "nameserver-policy": {missing: "127.0.0.1", "rule-set:cn-direct": "127.0.0.1"}},
+        }
+        patch = load_config()
+        patch["rule-providers!"] = dict.fromkeys(patch["rule-providers!"], provider)
+        fixed = apply_party_patch(base, patch)
+        self.assertEqual(fixed["rule-providers"], patch["rule-providers!"])
+        self.assertEqual(fixed["dns"], patch["dns!"])
+        managed = apply_party_patch(fixed, {"dns": {"enable": True, "enhanced-mode": "redir-host",
+                                                  "nameserver": ["127.0.0.1"]}})
+        old = apply_party_patch(base, {k: v for k, v in patch.items() if k != "dns!"})
+        with tempfile.TemporaryDirectory() as directory:
+            for data in (base, old, fixed, managed):
+                (Path(directory) / "config.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+                check = subprocess.run([CORE, "-t", "-d", directory], capture_output=True, text=True, timeout=20)
+                if data is old:
+                    self.assertNotEqual(check.returncode, 0)
+                    self.assertRegex(check.stdout + check.stderr, "not found rule-set: (local-domains|cn-direct)")
+                else:
+                    self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
     def run_case(self, names, from_provider=False, provider_names=None, target="party",
                  http_provider=False, expected_routes=None):
         with tempfile.TemporaryDirectory(prefix="mihomo-configs-test-") as directory, ExitStack() as cleanup:

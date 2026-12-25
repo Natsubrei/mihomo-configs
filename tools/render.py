@@ -57,6 +57,7 @@ def render_party(policy: dict | None = None) -> dict:
     if set(data) != {"profile", "proxy-groups", "rule-providers", "rules"}:
         raise ConfigError("共用策略源的顶层结构不正确")
     party = {("rule-providers!" if key == "rule-providers" else key): value for key, value in data.items()}
+    party["dns!"] = load_config(ROOT / "templates/party-dns.yaml")
     validate(party)
     return party
 

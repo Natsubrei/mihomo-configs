@@ -13,7 +13,20 @@
 
 默认通过「自动选择」选择节点。AI、登录等对出口变化敏感的业务，可以在对应业务组中手动固定节点。
 
-本入口不修改客户端的 DNS、TUN、IPv6、监听端口、局域网共享和控制接口。没经过 mihomo 的应用流量不会因此自动被代理。
+本入口不修改 TUN、顶层 IPv6、代理监听端口、局域网共享和控制接口。没经过 mihomo 的应用流量不会因此自动被代理。
+
+## DNS 设置
+
+`dns!` 整体替换订阅 DNS，默认开启 `redir-host`，返回真实 IP。Party 随后按字段合并客户端设置。关闭客户端 DNS 接管时使用下表默认值。开启接管时，客户端可以改用 Fake IP 或其他上游，未覆盖的策略仍会保留。使用 TUN 劫持 DNS 时，请确认最终配置的 `dns.enable` 为 `true`。
+
+| 查询对象 | 默认解析方式 |
+|---|---|
+| `.lan`、`.local`、`.home.arpa` | 系统 DNS |
+| 代理节点域名、命中 `ChinaSite` 的域名 | 直连阿里和腾讯 DNSPod 的 DoH 服务 |
+| 其他域名 | 通过「节点选择」访问 Cloudflare 和 Google DoH |
+| DoH 服务器自身的域名 | 使用 `223.5.5.5` 和 `119.29.29.29` 引导解析 |
+
+首次启动时请先确认「节点选择」有可用节点，并检查 `ChinaSite` 是否加载成功。未命中规则集的域名依赖代理解析，节点不可用时可能解析失败。自定义内网后缀需要在客户端补充 `nameserver-policy`。DNS 服务器的选择与最终流量走直连还是代理分别由 DNS 策略和分流规则决定。
 
 ## 远程导入与更新
 
@@ -37,13 +50,17 @@ https://raw.githubusercontent.com/Natsubrei/mihomo-configs/main/dist/mihomo-part
 检查客户端的最终运行配置和日志：
 
 - `proxy-groups` 包含「节点选择」「自动选择」「规则更新」。
-- `rule-providers!` 已由客户端转换成普通 `rule-providers`。
+- `rule-providers!` 和 `dns!` 已由客户端转换成普通 `rule-providers` 和 `dns`。
 - 地区组有真实节点，或明确使用 `REJECT`，而不是 `COMPATIBLE`。
 - 规则集加载成功，没有持续的下载或解析错误。
 
-`rule-providers!` 是 Party 的映射替换语法，**mihomo 内核本身不会处理它**。其他 GUI 需要按自身的覆写机制适配。
+映射键末尾的 `!` 是 Party 的整体替换语法，**mihomo 内核本身不会处理它**。其他 GUI 需要按自身的覆写机制适配。
 
 ## 常见问题
+
+**启用后提示 `not found rule-set: local-domains`？**
+
+更新并重新应用包含 `dns!` 的 YAML 覆写即可移除旧 DNS 对 `local-domains`、`cn-direct` 等规则集的引用，无需额外脚本。如果仍有报错，在最终配置中搜索报错的规则集名称，检查其他覆写、客户端 DNS 和 `sniffer`。本入口保留订阅的嗅探设置。
 
 **某个地区没有节点？**
 
