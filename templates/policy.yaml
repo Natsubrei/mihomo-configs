@@ -405,7 +405,6 @@ rules:
   - RULE-SET,Epic,游戏平台
   - RULE-SET,Origin,游戏平台
   - RULE-SET,Sony,游戏平台
-  # Steam 社区页面与用户内容在国内直连不可用，单独走代理；游戏下载与国区资源仍由 SteamCN 直连。
   - DOMAIN-SUFFIX,steamcommunity.com,节点选择
   - DOMAIN,steamcommunity-a.akamaihd.net,节点选择
   - DOMAIN,steamuserimages-a.akamaihd.net,节点选择
