@@ -639,6 +639,7 @@ function main(config) {
       "DOMAIN-SUFFIX,steamstatic.com,节点选择",
       "DOMAIN-SUFFIX,steamcdn-a.akamaihd.net,节点选择",
       "DOMAIN,store.steampowered.com,节点选择",
+      "DOMAIN-SUFFIX,steamserver.net,游戏平台",
       "RULE-SET,Steam,游戏平台",
       "RULE-SET,Nintendo,游戏平台",
       "RULE-SET,YouTube,油管视频",

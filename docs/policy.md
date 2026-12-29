@@ -1,6 +1,6 @@
 # 分流策略与常见问题
 
-三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)，包含 31 个策略组、31 个规则集和 42 条分流规则。
+三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)，包含 31 个策略组、31 个规则集和 43 条分流规则。
 
 ## 默认如何选节点？
 
@@ -17,7 +17,7 @@
 
 例外：`copilot.microsoft.com` / `copilot.cloud.microsoft` 走节点选择，Bing 其余域名直连——Copilot 在国内直连不可用。
 
-例外：`steamcommunity.com` 及 Steam 页面静态资源（`steamstatic.com`、`steamcommunity-a.akamaihd.net`、`steamuserimages-a.akamaihd.net`、`steamcdn-a.akamaihd.net`、`store.steampowered.com`）走节点选择——这些域名在国内直连不可用；游戏下载与国区资源仍由 SteamCN 规则直连。
+例外：`steamcommunity.com` 及 Steam 页面静态资源（`steamstatic.com`、`steamcommunity-a.akamaihd.net`、`steamuserimages-a.akamaihd.net`、`steamcdn-a.akamaihd.net`、`store.steampowered.com`）走节点选择——这些域名在国内直连不可用；游戏下载与国区资源仍由 SteamCN 规则直连。Steam 登录 CM（`steamserver.net`）归游戏平台组直连——登录 CM 走代理会让 Steam 按代理出口 IP 判定地区。游戏匹配到哪个区由 Steam 下载地区决定，需要在 Steam 设置里选中国大陆并重启 Steam。
 
 不覆写内核的 `GLOBAL`。全局模式不使用上述分流规则，手动选择 `DIRECT` 仍然会直连。
 
