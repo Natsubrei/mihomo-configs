@@ -1,6 +1,6 @@
 # 分流策略与常见问题
 
-三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)，包含 31 个策略组、31 个规则集和 36 条分流规则。
+三个入口共用 [`templates/policy.yaml`](../templates/policy.yaml)，包含 31 个策略组、31 个规则集和 39 条分流规则。
 
 ## 默认如何选节点？
 
@@ -16,6 +16,8 @@
 其余业务组都是 select 组，可直接在 GUI 改选：微软云盘、微软服务、微软Bing、苹果服务、游戏平台、国内媒体、网易音乐默认直连；谷歌FCM、电报消息、油管视频、奈飞视频、巴哈姆特、OpenAI 跟随主选择。谷歌FCM 承载推送长连接，建议在其中钉一个固定节点，否则自动选择每 300 秒重测会断推送。
 
 例外：`copilot.microsoft.com` / `copilot.cloud.microsoft` 走节点选择，Bing 其余域名直连——Copilot 在国内直连不可用。
+
+例外：`steamcommunity.com` 及社区页面的静态资源（`steamcommunity-a.akamaihd.net`、`steamuserimages-a.akamaihd.net`）走节点选择——Steam 社区在国内直连不可用；游戏下载与国区资源仍由 SteamCN 规则直连。
 
 不覆写内核的 `GLOBAL`。全局模式不使用上述分流规则，手动选择 `DIRECT` 仍然会直连。
 
